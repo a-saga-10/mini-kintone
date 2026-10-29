@@ -1,0 +1,14 @@
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# Laravel / PHP
+backend/vendor/
+backend/.env
+backend/storage/*.key
+backend/storage/logs/
+
+# ‚»‚Ì‘¼
+.DS_Store
+*.log
