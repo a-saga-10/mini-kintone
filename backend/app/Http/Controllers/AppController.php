@@ -11,18 +11,18 @@ class AppController extends Controller
 {
     /**
      * GET /api/apps
-     * ƒAƒvƒŠˆê——‚ğæ“¾
+     * ã‚¢ãƒ—ãƒªä¸€è¦§ã‚’å–å¾—
      */
     public function index(): JsonResponse
     {
-        $apps = App::orderBy('created_at', 'desc')->get();
+        $apps = App::with('fields')->orderBy('created_at', 'desc')->get();
 
         return response()->json($apps, 200, [], JSON_UNESCAPED_UNICODE);
     }
 
     /**
      * POST /api/apps
-     * ƒAƒvƒŠ‚ğV‹Kì¬
+     * ã‚¢ãƒ—ãƒªã‚’æ–°è¦ä½œæˆ
      */
     public function store(Request $request): JsonResponse
     {
@@ -31,12 +31,11 @@ class AppController extends Controller
             'description' => 'nullable|string',
             'fields' => 'required|array|min:1',
             'fields.*.name' => 'required|string|max:255',
-            'fields.*.code' => 'required|string|max:255',
+            'fields.*.code' => ['required', 'string', 'max:255', 'distinct', 'regex:/^[A-Za-z_][A-Za-z0-9_]*$/', 'not_in:__proto__,constructor,prototype'],
             'fields.*.field_type' => 'required|string|in:text,number,date,textarea',
-            'fields.*.options' => 'nullable|array',
         ]);
 
-        // ƒgƒ‰ƒ“ƒUƒNƒVƒ‡ƒ“‚ÅApp‚ÆField‚ğˆÀ‘S‚É“¯ì¬
+        // ãƒˆãƒ©ãƒ³ã‚¶ã‚¯ã‚·ãƒ§ãƒ³ã§Appã¨Fieldã‚’å®‰å…¨ã«åŒæ™‚ä½œæˆ
         $app = DB::transaction(function () use ($validated) {
             $app = App::create([
                 'name' => $validated['name'],
@@ -54,7 +53,7 @@ class AppController extends Controller
     }
 
     /**
-     * “Á’è‚ÌƒAƒvƒŠÚ×‚ğæ“¾
+     * ç‰¹å®šã®ã‚¢ãƒ—ãƒªè©³ç´°ã‚’å–å¾—
      */
     public function show(string $id)
     {
@@ -63,15 +62,7 @@ class AppController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, App $app)
-    {
-        //
-    }
-
-    /**
-     * ƒAƒvƒŠ‚ğíœi•R‚Ã‚­ƒtƒB[ƒ‹ƒh‚ÆƒŒƒR[ƒh‚àcascadeíœ‚³‚ê‚éj
+     * ã‚¢ãƒ—ãƒªã‚’å‰Šé™¤ï¼ˆç´ã¥ããƒ•ã‚£ãƒ¼ãƒ«ãƒ‰ã¨ãƒ¬ã‚³ãƒ¼ãƒ‰ã‚‚cascadeå‰Šé™¤ã•ã‚Œã‚‹ï¼‰
      * DELETE /api/apps/{id}
      */
     public function destroy(string $id): JsonResponse
