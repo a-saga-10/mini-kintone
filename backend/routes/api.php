@@ -4,9 +4,9 @@ use App\Http\Controllers\AppController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RecordController;
 
-Route::apiResource('apps', AppController::class);
+Route::apiResource('apps', AppController::class)->except(['update']);
 
-// “Á’èƒAƒvƒŠ‚É•R‚Ã‚­ƒŒƒR[ƒh‚Ì‘€ì
+// ç‰¹å®šã‚¢ãƒ—ãƒªã«ç´ã¥ããƒ¬ã‚³ãƒ¼ãƒ‰ã®æ“ä½œ
 Route::get('apps/{app}/records', [RecordController::class, 'index']);
 Route::post('apps/{app}/records', [RecordController::class, 'store']);
 Route::delete('records/{record}', [RecordController::class, 'destroy']);
